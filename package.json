@@ -6,15 +6,18 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "test": "tsx --test tests/pdf/infrastructure/mupdf/MuPdfEngineAdapter.test.ts",
     "preview": "vite preview",
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2"
+    "@tauri-apps/api": "^2",
+    "mupdf": "1.28.6"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",
-		"vite": "^8.0.16",
-    "typescript": "~6.0.3"
+    "tsx": "4.23.16",
+    "typescript": "~6.0.3",
+    "vite": "^8.0.16"
   }
 }

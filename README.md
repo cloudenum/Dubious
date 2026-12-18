@@ -4,9 +4,11 @@ Local-first desktop software for manipulating PDFs on macOS, Windows, and Linux.
 
 ## Stack
 
-- Tauri 2 and Rust for the desktop shell and native operations
+- Tauri 2 and Rust for the desktop shell and native integrations
 - TypeScript and Vite for the UI
-- MuPDF is the selected PDF engine; integration is not implemented yet
+- MuPDF.js/WebAssembly behind a `PdfEngine` adapter; the organizer UI is not connected yet
+
+PDF contracts live in `src/pdf/domain`; the MuPDF implementation lives in `src/pdf/infrastructure/mupdf`. Adapter tests mirror that structure under `tests/pdf`.
 
 ## Prerequisites
 
@@ -19,7 +21,7 @@ npm install
 npm run tauri dev
 ```
 
-Build the frontend with `npm run build`. Build the desktop application with `npm run tauri build`.
+Run the PDF adapter tests with `npm test`. Build the frontend with `npm run build`; build the desktop application with `npm run tauri build`.
 
 Rust checks, from `src-tauri`:
 
