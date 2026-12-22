@@ -9,9 +9,268 @@
   </head>
 
   <body>
-    <main class="container">
-      <h1>Dubious</h1>
-      <p>Local-first PDF tools.</p>
-    </main>
+    <div id="app">
+      <main id="home-screen" class="home-screen">
+        <header class="home-heading">
+          <span class="brand">Dubious</span>
+          <h1>What would you like to do?</h1>
+          <p>Private PDF tools. Everything stays on your device.</p>
+        </header>
+        <div class="home-resume-row" id="home-resume-row" hidden>
+          <div class="home-resume-copy">
+            <span class="home-resume-kicker">Back to work</span>
+            <p id="home-resume-detail" class="home-resume-detail"></p>
+          </div>
+          <button id="resume-button" class="resume-button" type="button">Return to open documents</button>
+        </div>
+        <section class="action-grid" aria-label="PDF actions">
+          <button id="home-combine" class="action-tile" type="button">
+            <i data-lucide="combine" class="action-icon" aria-hidden="true"></i>
+            <span>Combine PDFs</span>
+            <small>Join files into one document</small>
+          </button>
+          <button id="home-split" class="action-tile" type="button">
+            <i data-lucide="scissors" class="action-icon" aria-hidden="true"></i>
+            <span>Split PDF</span>
+            <small>Save page ranges as separate files</small>
+          </button>
+          <button id="home-organize" class="action-tile" type="button">
+            <i data-lucide="files" class="action-icon" aria-hidden="true"></i>
+            <span>Reorganize PDF</span>
+            <small>Rotate, reorder, delete and save pages</small>
+          </button>
+          <button id="home-images" class="action-tile" type="button">
+            <i data-lucide="image" class="action-icon" aria-hidden="true"></i>
+            <span>Images to PDF</span>
+            <small>Turn PNG, JPG or WebP images into pages</small>
+          </button>
+          <button id="home-compress" class="action-tile" type="button">
+            <i data-lucide="archive" class="action-icon" aria-hidden="true"></i>
+            <span>Compress PDF</span>
+            <small>Reduce file size with a compression preset</small>
+          </button>
+          <button id="home-pdf-images" class="action-tile" type="button">
+            <i data-lucide="images" class="action-icon" aria-hidden="true"></i>
+            <span>PDF to Images</span>
+            <small>Export pages as PNG or JPG</small>
+          </button>
+          <button id="home-stamp" class="action-tile" type="button">
+            <i data-lucide="stamp" class="action-icon" aria-hidden="true"></i>
+            <span>Stamp / Watermark</span>
+            <small>Add text or image marks to selected pages</small>
+          </button>
+        </section>
+      </main>
+      <section id="organizer-screen" class="organizer-screen" hidden>
+        <header class="workspace-header">
+          <div class="workspace-topline">
+            <div class="workspace-identity">
+              <button id="home-button" class="home-button" type="button" aria-label="Return to home">← Home</button>
+              <span class="brand">Dubious</span>
+              <span class="workspace-divider" aria-hidden="true"></span>
+              <span id="document-name" class="document-name"></span>
+            </div>
+            <div class="workspace-state">
+              <span class="workspace-local"><i data-lucide="shield-check" aria-hidden="true"></i> On this device</span>
+            </div>
+          </div>
+          <nav class="workspace-actions" aria-label="Document actions">
+            <div class="action-group action-group-file" aria-label="File">
+              <button id="open-button" type="button"><i data-lucide="folder-open" aria-hidden="true"></i><span>Open</span></button>
+              <button id="add-button" type="button" title="Append pages from another PDF"><i data-lucide="file-plus-2" aria-hidden="true"></i><span>Add PDF</span></button>
+            </div>
+            <div class="action-group action-group-edit" aria-label="Edit pages">
+              <button id="undo-button" type="button" disabled><i data-lucide="undo-2" aria-hidden="true"></i><span>Undo</span></button>
+              <button id="redo-button" type="button" disabled><i data-lucide="redo-2" aria-hidden="true"></i><span>Redo</span></button>
+              <button id="rotate-all-button" type="button" disabled><i data-lucide="rotate-cw" aria-hidden="true"></i><span>Rotate all</span></button>
+              <button id="crop-button" type="button" disabled><i data-lucide="crop" aria-hidden="true"></i><span>Crop</span></button>
+              <button id="stamp-button" type="button" disabled><i data-lucide="stamp" aria-hidden="true"></i><span>Stamp</span></button>
+            </div>
+            <div class="action-group action-group-output" aria-label="Export and inspect">
+              <button id="metadata-button" type="button" disabled><i data-lucide="info" aria-hidden="true"></i><span>Properties</span></button>
+              <button id="export-images-button" type="button" disabled><i data-lucide="images" aria-hidden="true"></i><span>Export images</span></button>
+              <button id="compress-button" type="button" disabled><i data-lucide="archive" aria-hidden="true"></i><span>Compress</span></button>
+              <button id="split-button" type="button" disabled><i data-lucide="scissors" aria-hidden="true"></i><span>Split</span></button>
+            </div>
+            <button id="save-button" class="save-action" type="button" disabled><i data-lucide="save" aria-hidden="true"></i><span>Save as…</span></button>
+          </nav>
+          <div class="workspace-feedback"><span id="status" class="status" role="status" aria-live="polite"></span></div>
+        </header>
+        <nav id="document-tabs" class="document-tabs" aria-label="Open documents"></nav>
+        <main id="page-grid" class="page-grid" aria-label="PDF pages"></main>
+      </section>
+      <dialog id="metadata-dialog" class="split-dialog">
+        <h2>Document properties</h2>
+        <dl id="metadata-list" class="metadata-list"></dl>
+        <div class="dialog-actions"><span class="dialog-spacer"></span><button id="metadata-close" type="button">Close</button></div>
+      </dialog>
+      <dialog id="password-dialog" class="split-dialog">
+        <form id="password-form">
+          <h2>PDF password required</h2>
+          <p id="password-message" class="split-summary">Enter the password to open this PDF.</p>
+          <label class="split-label" for="pdf-password">Password</label>
+          <input id="pdf-password" type="password" autocomplete="current-password" required />
+          <div class="dialog-actions">
+            <span class="dialog-spacer"></span>
+            <button id="password-cancel" type="button">Cancel</button>
+            <button type="submit">Unlock</button>
+          </div>
+        </form>
+      </dialog>
+      <dialog id="command-dialog" class="split-dialog command-dialog">
+        <label class="split-label" for="command-search">Command palette</label>
+        <input id="command-search" type="search" autocomplete="off" placeholder="Search actions…" />
+        <div id="command-results" class="command-results"></div>
+      </dialog>
+      <dialog id="crop-dialog" class="split-dialog">
+        <form id="crop-form">
+          <h2>Crop margins</h2>
+          <p class="split-summary">Margins in millimetres. Existing crop is preserved and margins add to it.</p>
+          <div class="crop-fields">
+            <label>Left (mm)<input id="crop-left" type="number" min="0" step="0.1" value="0" /></label>
+            <label>Top (mm)<input id="crop-top" type="number" min="0" step="0.1" value="0" /></label>
+            <label>Right (mm)<input id="crop-right" type="number" min="0" step="0.1" value="0" /></label>
+            <label>Bottom (mm)<input id="crop-bottom" type="number" min="0" step="0.1" value="0" /></label>
+          </div>
+          <label class="split-label" for="crop-scope">Apply to</label>
+          <select id="crop-scope"><option value="current">Current page</option><option value="odd">Odd pages</option><option value="even">Even pages</option><option value="all">All pages</option></select>
+          <p id="crop-error" class="split-error" role="alert"></p>
+          <div class="dialog-actions"><span class="dialog-spacer"></span><button id="crop-cancel" type="button">Cancel</button><button type="submit">Apply</button></div>
+        </form>
+      </dialog>
+      <dialog id="export-dialog" class="split-dialog">
+        <form id="export-form">
+          <h2>Export pages to images</h2>
+          <label class="split-label" for="export-format">Format</label>
+          <select id="export-format"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+          <label class="split-label" for="export-dpi">DPI</label>
+          <select id="export-dpi"><option value="72">72 DPI</option><option value="150">150 DPI</option><option value="300" selected>300 DPI</option><option value="custom">Custom…</option></select>
+          <input id="export-custom-dpi" type="number" min="1" max="2400" step="1" value="300" aria-label="Custom export DPI" hidden />
+          <div class="dialog-actions"><span class="dialog-spacer"></span><button id="export-cancel" type="button">Cancel</button><button type="submit">Export</button></div>
+        </form>
+      </dialog>
+      <dialog id="compress-dialog" class="split-dialog">
+        <form id="compress-form">
+          <h2>Compress PDF</h2>
+          <label class="split-label" for="compress-preset">Preset</label>
+          <select id="compress-preset"><option value="low">Low — archival</option><option value="medium" selected>Medium — share</option><option value="high">High — smallest</option><option value="lossless">Lossless — no image re-encode</option></select>
+          <p id="compress-estimate" class="split-summary"></p>
+          <div class="dialog-actions"><span class="dialog-spacer"></span><button id="compress-cancel" type="button">Cancel</button><button type="submit">Save compressed PDF…</button></div>
+        </form>
+      </dialog>
+      <dialog id="images-dialog" class="split-dialog">
+        <form id="images-form">
+          <h2>Images to PDF</h2>
+          <label class="split-label" for="images-page-size">Page size</label>
+          <select id="images-page-size"><option value="fit">Fit to image</option><option value="a4">A4</option><option value="letter">Letter</option></select>
+          <label class="split-label" for="images-orientation">Orientation</label>
+          <select id="images-orientation"><option value="auto">Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
+          <label class="split-label" for="images-margin">Margin (mm)</label>
+          <input id="images-margin" type="number" min="0" step="0.1" value="8.5" />
+          <div class="dialog-actions"><span class="dialog-spacer"></span><button id="images-cancel" type="button">Cancel</button><button type="submit">Create PDF</button></div>
+        </form>
+      </dialog>
+      <dialog id="preview-dialog" class="preview-dialog">
+        <header class="preview-toolbar">
+          <button id="preview-zoom-out" type="button" aria-label="Zoom out">−</button>
+          <button id="preview-fit" type="button">Fit page</button>
+          <span id="preview-scale">100%</span>
+          <button id="preview-zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button id="preview-close" type="button">Close</button>
+        </header>
+        <div id="preview-viewport" class="preview-viewport"><img id="preview-image" alt="Page preview" /></div>
+      </dialog>
+      <dialog id="stamp-dialog" class="split-dialog">
+        <form id="stamp-form" class="stamp-form">
+          <header class="stamp-heading">
+            <h2 id="stamp-title">Stamp pages</h2>
+            <p>Choose what to place, where it goes, and which pages receive it.</p>
+          </header>
+          <section class="stamp-section" aria-labelledby="stamp-content-heading">
+            <h3 id="stamp-content-heading">Content</h3>
+            <label class="split-label" for="stamp-text">Text or template</label>
+            <input id="stamp-text" type="text" required placeholder="e.g. CONFIDENTIAL · Page {page} of {total_pages}" />
+            <div class="stamp-image-row">
+              <div class="stamp-image-copy">
+                <span class="stamp-field-title">Image watermark <span class="stamp-optional">optional</span></span>
+                <span class="stamp-field-help">PNG or JPG; optionally combine with text.</span>
+                <div class="stamp-image-control">
+                  <input id="stamp-image" type="text" readonly placeholder="No image selected" aria-label="Selected watermark image" />
+                  <button id="stamp-image-pick" type="button">Choose image…</button>
+                  <button id="stamp-image-clear" class="stamp-image-clear" type="button" aria-label="Remove selected image" hidden>Remove</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <section class="stamp-section" aria-labelledby="stamp-placement-heading">
+            <h3 id="stamp-placement-heading">Placement & appearance</h3>
+            <label class="split-label" for="stamp-placement">Anchor</label>
+            <select id="stamp-placement"><option value="custom">Custom coordinates</option><option value="header-left">Header left</option><option value="header-center">Header center</option><option value="header-right">Header right</option><option value="footer-left">Footer left</option><option value="footer-center">Footer center</option><option value="footer-right">Footer right</option></select>
+            <div id="stamp-custom-coordinates" class="stamp-field-grid">
+              <label>X offset (pt), right<input id="stamp-x" type="number" value="0" /></label>
+              <label>Y offset (pt), down<input id="stamp-y" type="number" value="0" /></label>
+            </div>
+            <div class="stamp-field-grid stamp-appearance-grid">
+              <label>Opacity <output id="stamp-opacity-value" for="stamp-opacity">30%</output><input id="stamp-opacity" type="range" min="0" max="100" value="30" /></label>
+              <label>Rotation<input id="stamp-rotation" type="number" value="0" step="1" /><small>degrees</small></label>
+              <label id="stamp-image-scale-field"><span id="stamp-size-label">Image scale</span><input id="stamp-size" type="number" min="1" max="1000" value="50" /><small id="stamp-size-unit">percent of original, aspect preserved</small></label>
+            </div>
+          <div id="stamp-text-font" class="stamp-field-grid" hidden>
+            <label>Font family<select id="stamp-font-family"><option value="Helvetica">Helvetica</option><option value="Times-Roman">Times</option><option value="Courier">Courier</option></select></label>
+            <label>Font size (pt)<input id="stamp-font-size" type="number" min="1" max="300" value="24" /></label>
+          </div>
+            <label class="stamp-check"><input id="stamp-include-text" type="checkbox" checked /> Add text with image watermark</label>
+            <div id="stamp-preview-sample" class="stamp-preview-sample" aria-label="Watermark preview">CONFIDENTIAL</div>
+            <div class="stamp-field-grid">
+              <label id="stamp-inset-field">Header/footer inset (mm)<input id="stamp-inset" type="number" min="0" max="100" step="0.5" value="8.5" /></label>
+              <label id="stamp-page-offset-field">Starting page number<input id="stamp-page-offset" type="number" min="1" value="1" /></label>
+            </div>
+            <label class="stamp-check"><input id="stamp-behind" type="checkbox" /> Place behind page content</label>
+          </section>
+          <section class="stamp-section" aria-labelledby="stamp-pages-heading">
+            <h3 id="stamp-pages-heading">Pages</h3>
+          <div class="stamp-field-grid stamp-range-grid">
+            <label>From page<input id="stamp-first-page" type="number" min="1" value="1" /></label>
+            <label>Through page<input id="stamp-last-page" type="number" min="1" value="999999" /></label>
+          </div>
+          <p id="stamp-page-count" class="stamp-page-count"></p>
+            <label class="stamp-check"><input id="stamp-skip-cover" type="checkbox" /> Skip first page</label>
+          </section>
+          <p id="stamp-error" class="split-error" role="alert"></p>
+          <div class="dialog-actions stamp-actions"><span class="dialog-spacer"></span><button id="stamp-cancel" type="button">Cancel</button><button type="submit">Apply stamp</button></div>
+        </form>
+      </dialog>
+      <dialog id="home-error-dialog" class="error-dialog" aria-labelledby="home-error-title" aria-describedby="home-error-message">
+        <div class="error-mark" aria-hidden="true">!</div>
+        <h2 id="home-error-title">Couldn’t complete that</h2>
+        <p id="home-error-message"></p>
+        <div class="dialog-actions"><span class="dialog-spacer"></span><button id="home-error-close" type="button">Close</button></div>
+      </dialog>
+      <dialog id="split-dialog" class="split-dialog">
+        <form id="split-form">
+          <h2>Split PDF</h2>
+          <p id="split-summary" class="split-summary"></p>
+          <label class="split-label" for="split-ranges">Page ranges</label>
+          <input
+            id="split-ranges"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="e.g. 1-3, 4-6"
+          />
+          <label class="split-label" for="split-interval">Fixed interval</label>
+          <input id="split-interval" type="number" min="1" step="1" placeholder="Pages per part" />
+          <p id="split-error" class="split-error" role="alert"></p>
+          <div class="dialog-actions">
+            <button id="split-every" type="button">Split every page</button>
+            <button id="split-interval-button" type="button">Split by interval</button>
+            <button id="split-selection-button" type="button">Split selected pages</button>
+            <span class="dialog-spacer"></span>
+            <button id="split-cancel" type="button">Cancel</button>
+            <button id="split-confirm" type="submit">Split</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
   </body>
 </html>

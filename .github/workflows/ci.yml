@@ -47,6 +47,7 @@ jobs:
 
       - run: npm ci
       - run: npm test
+      - run: npm run build
 
       - name: Check Rust formatting
         working-directory: src-tauri
@@ -62,3 +63,11 @@ jobs:
 
       - name: Build desktop application
         run: npm run tauri build -- --no-bundle
+
+      - name: Save desktop build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dubious-${{ runner.os }}
+          path: src-tauri/target/release/dubious${{ runner.os == 'Windows' && '.exe' || '' }}
+          if-no-files-found: error
+          retention-days: 14
